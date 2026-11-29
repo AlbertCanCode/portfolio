@@ -19,14 +19,6 @@ window.addEventListener('scroll', () => {
   });
 }, { passive: true });
 
-// ─── BACK TO TOP ──────────────────────────────────────────────────────────────
-// Shows the button after scrolling 400px, smooth-scrolls back to top on click
-const btn = document.getElementById('backToTop');
-window.addEventListener('scroll', () => {
-  btn.classList.toggle('visible', window.scrollY > 400);
-}, { passive: true });
-btn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
-
 // ─── PAGE LOAD ANIMATION ──────────────────────────────────────────────────────
 // Adds .loaded to body once everything is ready, triggering CSS fade-in
 window.addEventListener('load', () => {
