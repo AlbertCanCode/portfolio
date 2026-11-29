@@ -1,22 +1,35 @@
 // ─── SCROLL FADE-IN ──────────────────────────────────────────────────────────
 // Watches elements with .fade-in and adds .visible when they enter the viewport
 const observer = new IntersectionObserver(
-  (entries) => entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
+  (entries) => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('visible');
+    observer.unobserve(e.target);
+  }),
   { threshold: 0.1 }
 );
 document.querySelectorAll('.card, .skill-group, .about-card, .about-text, .hero-stats .stat')
   .forEach(el => { el.classList.add('fade-in'); observer.observe(el); });
 
-// ─── NAV HIGHLIGHT ────────────────────────────────────────────────────────────
-// Adds .active to the nav link matching the currently visible section
+// ─── SCROLL: NAV HIGHLIGHT + PROGRESS BAR ─────────────────────────────────────
+// One rAF-throttled handler: all layout reads first, then writes, at most once per frame
 const sections = document.querySelectorAll('section[id]');
 const navLinks = document.querySelectorAll('nav ul a[href^="#"]');
-window.addEventListener('scroll', () => {
+const progressBar = document.getElementById('scrollProgress');
+let scrollTicking = false;
+function onScrollFrame() {
+  scrollTicking = false;
+  const y = window.scrollY;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
   let current = '';
-  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 120) current = s.id; });
+  sections.forEach(s => { if (y >= s.offsetTop - 120) current = s.id; });
+  progressBar.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
   navLinks.forEach(a => {
     a.classList.toggle('active', a.getAttribute('href') === `#${current}`);
   });
+}
+window.addEventListener('scroll', () => {
+  if (!scrollTicking) { scrollTicking = true; requestAnimationFrame(onScrollFrame); }
 }, { passive: true });
 
 // ─── PAGE LOAD ANIMATION ──────────────────────────────────────────────────────
@@ -24,14 +37,6 @@ window.addEventListener('scroll', () => {
 window.addEventListener('load', () => {
   document.body.classList.add('loaded');
 });
-
-// ─── SCROLL PROGRESS BAR ─────────────────────────────────────────────────────
-// Fills the top progress bar based on how far down the page you've scrolled
-const progressBar = document.getElementById('scrollProgress');
-window.addEventListener('scroll', () => {
-  const scrolled = window.scrollY / (document.documentElement.scrollHeight - window.innerHeight) * 100;
-  progressBar.style.width = scrolled + '%';
-}, { passive: true });
 
 // ─── TYPED HERO TEXT ──────────────────────────────────────────────────────────
 // Cycles through words in the hero headline with a typewriter effect
@@ -232,9 +237,12 @@ function applyTheme(theme) {
 const systemPrefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
 applyTheme(localStorage.getItem('theme') || (systemPrefersLight ? 'light' : 'dark'));
 
+// Color transitions only run during a switch, not on every element all the time
 themeToggle.addEventListener('click', () => {
-  const current = document.documentElement.getAttribute('data-theme');
-  applyTheme(current === 'light' ? 'dark' : 'light');
+  const root = document.documentElement;
+  root.classList.add('theme-switching');
+  applyTheme(root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+  setTimeout(() => root.classList.remove('theme-switching'), 300);
 });
 
 // ─── ANIMATED NUMBER COUNTERS ────────────────────────────────────────────────
