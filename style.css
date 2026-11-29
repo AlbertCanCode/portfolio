@@ -1369,3 +1369,18 @@ footer {
   .fade-in { opacity: 1; transform: none; }
   .hero-inner, nav, .section { opacity: 1; transform: none; }
 }
+
+/* LITE MODE: set in <head> for low-end devices / slow connections, or by the fps check in script.js */
+html.lite .page-aurora,
+html.lite .hero::before { display: none; }
+html.lite nav,
+html.lite nav ul { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.lite nav { background: var(--bg); }
+html.lite .hero {
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(59,130,246,0.14) 0%, transparent 70%), var(--bg);
+}
+html.lite *, html.lite *::before, html.lite *::after {
+  animation: none !important;
+  transition: none !important;
+}
+html.lite .fade-in, html.lite .hero-inner, html.lite nav, html.lite .section { opacity: 1; transform: none; }

@@ -255,7 +255,7 @@ const counterObserver = new IntersectionObserver((entries) => {
     const target = parseFloat(el.dataset.target);
     const suffix = el.dataset.suffix || '';
     const decimals = target % 1 !== 0 ? 1 : 0; // 1 decimal for 1.5M, none for integers
-    if (prefersReducedMotion) {
+    if (prefersReducedMotion || document.documentElement.classList.contains('lite')) {
       el.textContent = target.toFixed(decimals) + suffix;
       counterObserver.unobserve(el);
       return;
@@ -310,3 +310,28 @@ function showKonamiToast() {
     toast.addEventListener('transitionend', () => toast.remove(), { once: true });
   }, 3000);
 }
+
+// ─── LITE MODE FPS CHECK ─────────────────────────────────────────────────────
+// If this device renders the full page under ~24fps, switch to lite mode and remember it for a week.
+// Skipped when the tab is hidden or frames stall entirely, so a backgrounded tab never trips it.
+(function () {
+  const root = document.documentElement;
+  let pref = null;
+  try { pref = localStorage.getItem('lite'); } catch (e) {}
+  if (root.classList.contains('lite') || pref === 'off' || prefersReducedMotion) return;
+  window.addEventListener('load', () => setTimeout(() => {
+    if (document.visibilityState !== 'visible') return;
+    let frames = 0;
+    const start = performance.now();
+    function tick(now) {
+      frames++;
+      if (now - start < 2000) { requestAnimationFrame(tick); return; }
+      if (document.visibilityState !== 'visible' || frames < 10) return;
+      if (frames / ((now - start) / 1000) < 24) {
+        root.classList.add('lite');
+        try { localStorage.setItem('lite', 'auto:' + Date.now()); } catch (e) {}
+      }
+    }
+    requestAnimationFrame(tick);
+  }, 3000));
+})();

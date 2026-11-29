@@ -4,6 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AlbertCanCode | Portfolio</title>
+  <script>
+    // Lite mode: drop heavy visual effects before first paint on low-end devices or slow connections.
+    // ?lite=1 forces it on, ?lite=0 forces it off, ?lite=auto goes back to automatic detection.
+    (function () {
+      var root = document.documentElement, pref = null;
+      try {
+        var q = new URLSearchParams(location.search).get('lite');
+        if (q === '1') localStorage.setItem('lite', 'on');
+        if (q === '0') localStorage.setItem('lite', 'off');
+        if (q === 'auto') localStorage.removeItem('lite');
+        pref = localStorage.getItem('lite');
+      } catch (e) {}
+      if (pref === 'off') return;
+      var WEEK = 7 * 864e5;
+      var remembered = pref && pref.indexOf('auto:') === 0 && Date.now() - Number(pref.slice(5)) < WEEK;
+      var c = navigator.connection || {};
+      var weak = (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+                 (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) ||
+                 c.saveData;
+      if (pref === 'on' || remembered || weak) root.classList.add('lite');
+    })();
+  </script>
   <!-- Google tag (gtag.js) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XPEWRXNGZ1"></script>
   <script>
