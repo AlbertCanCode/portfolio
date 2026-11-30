@@ -1,13 +1,13 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --bg: #07100d;
-  --bg2: #0c1914;
-  --surface: #11221b;
-  --surface-glass: rgba(17, 34, 27, 0.78);
-  --border: #1f3a2f;
-  --text: #e6f4ee;
-  --text-muted: #86a99a;
+  --bg: #071012;
+  --bg2: #0c181b;
+  --surface: #112026;
+  --surface-glass: rgba(17, 32, 38, 0.78);
+  --border: #1f363d;
+  --text: #e6f1f4;
+  --text-muted: #86a3ab;
   --accent: #60a5fa;
   --accent-hover: #93c5fd;
   --accent-fill: #2563eb;
@@ -20,22 +20,22 @@
   --radius: 12px;
   --font: 'Inter', system-ui, sans-serif;
   --mono: 'JetBrains Mono', monospace;
-  --nav-bg: rgba(7, 16, 13, 0.85);
-  --section-alt-bg: #09140f;
-  --bg-translucent: rgba(7, 16, 13, 0.6);
-  --bg2-translucent: rgba(12, 25, 20, 0.6);
-  --section-alt-translucent: rgba(9, 20, 15, 0.6);
+  --nav-bg: rgba(7, 16, 18, 0.85);
+  --section-alt-bg: #091316;
+  --bg-translucent: rgba(7, 16, 18, 0.6);
+  --bg2-translucent: rgba(12, 24, 27, 0.6);
+  --section-alt-translucent: rgba(9, 19, 22, 0.6);
 }
 
 /* ─── LIGHT MODE ─────────────────────────────────────────────────────────── */
 [data-theme="light"] {
-  --bg: #f2f8f5;
-  --bg2: #e3f0ea;
+  --bg: #f2f7f9;
+  --bg2: #e3edf1;
   --surface: #ffffff;
   --surface-glass: rgba(255, 255, 255, 0.78);
-  --border: #cfe3d9;
-  --text: #0b1a14;
-  --text-muted: #4f6b5f;
+  --border: #cfdfe5;
+  --text: #0b181c;
+  --text-muted: #4f6870;
   --accent: #2563eb;
   --accent-hover: #1d4ed8;
   --accent-fill: #2563eb;
@@ -43,11 +43,11 @@
   --on-accent: #ffffff;
   --accent2: #047857;
   --accent2-hover: #065f46;
-  --nav-bg: rgba(242, 248, 245, 0.88);
-  --section-alt-bg: #e3f0ea;
-  --bg-translucent: rgba(242, 248, 245, 0.6);
-  --bg2-translucent: rgba(227, 240, 234, 0.6);
-  --section-alt-translucent: rgba(227, 240, 234, 0.6);
+  --nav-bg: rgba(242, 247, 249, 0.88);
+  --section-alt-bg: #e3edf1;
+  --bg-translucent: rgba(242, 247, 249, 0.6);
+  --bg2-translucent: rgba(227, 237, 241, 0.6);
+  --section-alt-translucent: rgba(227, 237, 241, 0.6);
 }
 
 html { scroll-behavior: smooth; scroll-padding-top: 96px; }
@@ -81,7 +81,7 @@ html.theme-switching, html.theme-switching * { transition: background-color 0.25
   transform: scaleX(0);
   transform-origin: left;
   will-change: transform;
-  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 50%, var(--accent2) 100%);
   z-index: 999;
   transition: width 0.1s linear;
 }
@@ -273,6 +273,8 @@ nav ul a:hover { color: var(--text); }
   50% { transform: translate(30px, -20px) scale(1.08); }
 }
 [data-theme="light"] .aurora-blob { opacity: 0.22; }
+.aurora-blob-1, .aurora-blob-3 { opacity: 0.5; }
+[data-theme="light"] .aurora-blob-1, [data-theme="light"] .aurora-blob-3 { opacity: 0.32; }
 
 /* Subtle noise grain overlay on hero */
 .hero::before {
@@ -311,7 +313,7 @@ nav ul a:hover { color: var(--text); }
 .accent { color: var(--accent); }
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
   .accent {
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent) 50%, var(--accent2) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -398,7 +400,7 @@ nav ul a:hover { color: var(--text); }
 }
 @supports ((background-clip: text) or (-webkit-background-clip: text)) {
   .section-title {
-    background: linear-gradient(135deg, var(--text) 0%, var(--accent) 60%, var(--accent2) 100%);
+    background: linear-gradient(135deg, var(--text) 0%, var(--accent) 45%, var(--accent) 80%, var(--accent2) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -767,7 +769,7 @@ body.loaded .section { opacity: 1; transform: translateY(0); }
   bottom: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%);
-  background: #142a21;
+  background: #14262c;
   color: var(--text);
   font-size: 0.72rem;
   font-family: var(--mono);
@@ -1064,7 +1066,7 @@ footer {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  background: linear-gradient(135deg, var(--accent) 0%, var(--accent) 50%, var(--accent2) 100%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1103,7 +1105,7 @@ footer {
   top: 6px;
   bottom: 6px;
   width: 2px;
-  background: linear-gradient(to bottom, var(--accent), var(--accent2), transparent);
+  background: linear-gradient(to bottom, var(--accent) 0%, var(--accent) 45%, var(--accent2) 75%, transparent 100%);
 }
 
 .tl-item {
