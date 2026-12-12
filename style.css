@@ -130,6 +130,7 @@ nav ul a {
   transition: color 0.2s;
 }
 
+nav ul a { white-space: nowrap; }
 nav ul a:hover { color: var(--text); }
 
 .nav-cta {
@@ -185,7 +186,7 @@ nav ul a:hover { color: var(--text); }
 .nav-hamburger.open span:nth-child(2) { opacity: 0; }
 .nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
-@media (max-width: 600px) {
+@media (max-width: 760px) {
   .nav-hamburger { display: flex; }
 
   nav ul {
@@ -194,8 +195,7 @@ nav ul a:hover { color: var(--text); }
     top: 100%;
     left: 0;
     right: 0;
-    background: rgba(10,10,15,0.97);
-    backdrop-filter: blur(12px);
+    background: var(--bg);
     flex-direction: column;
     gap: 0;
     border-bottom: 1px solid var(--border);
@@ -622,7 +622,7 @@ nav ul a:hover { color: var(--text); }
 /* ─── SKILL BARS ─────────────────────────────────────────────────────────── */
 .skill-bars {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
   gap: 1rem 3rem;
   margin-bottom: 2.5rem;
 }
@@ -678,7 +678,7 @@ nav ul a:hover { color: var(--text); }
 /* ─── SKILLS GRID ───────────────────────────────────────────────────────── */
 .skills-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   gap: 2rem;
   margin-bottom: 2rem;
 }
@@ -862,7 +862,7 @@ body.loaded .section { opacity: 1; transform: translateY(0); }
 
 .record-badges {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
   gap: 0.75rem;
 }
 
@@ -1042,7 +1042,7 @@ footer {
 /* TESTIMONIALS */
 .testimonials-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
   gap: 1.25rem;
 }
 
@@ -1406,6 +1406,19 @@ footer {
   .card { border: 1px solid #ccc !important; break-inside: avoid; }
   .section { padding: 1rem 0 !important; }
   a { color: #111 !important; text-decoration: underline; }
+}
+
+/* TOUCH DEVICES */
+/* iOS Safari zooms the page when a form field under 16px is focused */
+@media (max-width: 760px) {
+  .project-search, .project-sort { font-size: 16px; }
+}
+/* On touchscreens a tap leaves :hover stuck on, so drop the hover lift and zoom there */
+@media (hover: none) {
+  .card:hover, .testimonial-card:hover, .record-stat:hover, .find-me-btn:hover,
+  .skill-bar-row:hover, .tl-item:hover .tl-card, .btn-primary:hover, .btn-outline:hover { transform: none; }
+  .card:hover .card-img img { transform: none; }
+  .card:hover .card-img::after { opacity: 0; }
 }
 
 /* PREFERS REDUCED MOTION */
