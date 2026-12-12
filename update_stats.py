@@ -39,6 +39,9 @@ SCRATCH_PROJECTS  = {
     1219474888: "Power Mower",
 }
 
+# Scratchers quoted in the "What people say" section; their follower counts are shown on the cards
+TESTIMONIAL_USERS = ["Ceebee", "CrystalKeeper7", "Castle_Hippopotamus", "colinmacc", "LionClaws"]
+
 
 # ─── SCRATCH ──────────────────────────────────────────────────────────────────
 
@@ -98,6 +101,15 @@ def format_count(n):
     if n >= 1000:
         text = f"{n / 1000:.2f}".rstrip("0").rstrip(".")
         return f"{text}K"
+    return str(n)
+
+
+def format_rounded(n):
+    """Format to one decimal: 91784 → 91.8K, 24955 → 25K."""
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.1f}".rstrip("0").rstrip(".") + "M"
+    if n >= 1000:
+        return f"{n / 1000:.1f}".rstrip("0").rstrip(".") + "K"
     return str(n)
 
 
@@ -268,6 +280,16 @@ if __name__ == "__main__":
             inline_updates[f"project-{project_id}-faves"] = fmt_faves
         except Exception as e:
             print(f"  Warning: could not fetch stats for {name}: {e}")
+        time.sleep(0.2)
+
+    print("Fetching testimonial follower counts...")
+    for username in TESTIMONIAL_USERS:
+        try:
+            count = get_scratch_followers(username)
+            inline_updates[f"followers-{username.lower()}"] = format_rounded(count)
+            print(f"  {username}: {count} → '{format_rounded(count)}'")
+        except Exception as e:
+            print(f"  Warning: could not fetch followers for {username}: {e}")
         time.sleep(0.2)
 
     # Write everything
