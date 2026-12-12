@@ -69,8 +69,8 @@ cards.forEach(card => {
   const isWip = card.querySelector('.wip-badge');
   const hasItch = [...card.querySelectorAll('.card-links a')].some(a => a.href.includes('itch.io'));
   let filters = [];
+  if (tags.includes('scratch')) filters.push('scratch');
   if (tags.some(t => ['html', 'css', 'javascript', 'python'].includes(t))) filters.push('web');
-  else filters.push('scratch');
   if (hasItch) filters.push('itch');
   if (isWip) filters.push('wip');
   card.dataset.filter = filters.join(' ');
@@ -116,6 +116,15 @@ function applyVisibility() {
     }
   });
   noResults.classList.toggle('hidden', visibleCount !== 0);
+  updateGridState();
+}
+
+// Featured cards only get their wide layout in the default, unfiltered view
+function updateGridState() {
+  const filtered = document.querySelector('.filter-btn.active').dataset.filter !== 'all'
+    || searchInput.value.trim() !== ''
+    || document.getElementById('projectSort').value !== 'default';
+  document.querySelector('.projects-grid').classList.toggle('is-filtered', filtered);
 }
 
 // Handle filter button clicks
@@ -160,6 +169,7 @@ document.getElementById('projectSort').addEventListener('change', (e) => {
     sorted = originalCardOrder;
   }
   sorted.forEach(card => projectsGrid.appendChild(card));
+  updateGridState();
 });
 
 // ─── "NEW" PROJECT BADGE ──────────────────────────────────────────────────────
@@ -182,10 +192,16 @@ cardsArr.forEach(card => {
 const lightboxOverlay = document.getElementById('lightboxOverlay');
 const lightboxImg = document.getElementById('lightboxImg');
 const lightboxClose = document.getElementById('lightboxClose');
+const lightboxTitle = document.getElementById('lightboxTitle');
+const lightboxLinks = document.getElementById('lightboxLinks');
 
-function openLightbox(src, alt) {
-  lightboxImg.src = src;
-  lightboxImg.alt = alt;
+// Shows the image with the project's name and its links as buttons underneath
+function openLightbox(img) {
+  const card = img.closest('.card');
+  lightboxImg.src = img.src;
+  lightboxImg.alt = img.alt;
+  lightboxTitle.textContent = card.querySelector('h3').textContent;
+  lightboxLinks.replaceChildren(...[...card.querySelectorAll('.card-links a')].map(a => a.cloneNode(true)));
   lightboxOverlay.classList.add('open');
   document.body.style.overflow = 'hidden';
 }
@@ -195,7 +211,7 @@ function closeLightbox() {
 }
 document.querySelectorAll('.card-img img').forEach(img => {
   img.closest('.card-img').setAttribute('data-lightbox', 'true');
-  img.addEventListener('click', () => openLightbox(img.src, img.alt));
+  img.addEventListener('click', () => openLightbox(img));
 });
 lightboxClose.addEventListener('click', closeLightbox);
 lightboxOverlay.addEventListener('click', (e) => { if (e.target === lightboxOverlay) closeLightbox(); });
