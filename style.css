@@ -1338,7 +1338,8 @@ footer {
 }
 
 /* PROJECT IMAGE LIGHTBOX */
-.card-img[data-lightbox] { cursor: zoom-in; }
+.card[data-lightbox] { cursor: zoom-in; }
+.card[data-lightbox] a { cursor: pointer; }
 .lightbox-overlay {
   position: fixed;
   inset: 0;

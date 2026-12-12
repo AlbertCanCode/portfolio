@@ -188,7 +188,7 @@ cardsArr.forEach(card => {
 });
 
 // ─── PROJECT IMAGE LIGHTBOX ───────────────────────────────────────────────────
-// Click a project thumbnail to view it enlarged
+// Click a project card (anywhere except its links) to view its image enlarged
 const lightboxOverlay = document.getElementById('lightboxOverlay');
 const lightboxImg = document.getElementById('lightboxImg');
 const lightboxClose = document.getElementById('lightboxClose');
@@ -209,9 +209,14 @@ function closeLightbox() {
   lightboxOverlay.classList.remove('open');
   document.body.style.overflow = '';
 }
-document.querySelectorAll('.card-img img').forEach(img => {
-  img.closest('.card-img').setAttribute('data-lightbox', 'true');
-  img.addEventListener('click', () => openLightbox(img));
+document.querySelectorAll('.card').forEach(card => {
+  const img = card.querySelector('.card-img img');
+  if (!img) return;
+  card.setAttribute('data-lightbox', 'true');
+  card.addEventListener('click', (e) => {
+    if (e.target.closest('a, button')) return;
+    openLightbox(img);
+  });
 });
 lightboxClose.addEventListener('click', closeLightbox);
 lightboxOverlay.addEventListener('click', (e) => { if (e.target === lightboxOverlay) closeLightbox(); });
