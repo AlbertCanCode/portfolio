@@ -40,7 +40,7 @@ SCRATCH_PROJECTS  = {
 }
 
 # Scratchers quoted in the "What people say" section; their follower counts are shown on the cards
-TESTIMONIAL_USERS = ["Ceebee", "CrystalKeeper7", "Castle_Hippopotamus", "colinmacc", "LionClaws"]
+TESTIMONIAL_USERS = ["griffpatch", "Ceebee", "CrystalKeeper7", "Castle_Hippopotamus", "colinmacc", "LionClaws"]
 
 
 # ─── SCRATCH ──────────────────────────────────────────────────────────────────
