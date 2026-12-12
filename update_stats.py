@@ -237,7 +237,7 @@ if __name__ == "__main__":
         if itch_views is not None:
             fmt_itch = format_count(itch_views)
             print(f"  itch.io views: {itch_views} → '{fmt_itch}'")
-            record_updates["Total views across all itch.io games"] = fmt_itch
+            record_updates["Total views across all itch.io games"] = format_rounded(itch_views)  # 1 decimal keeps it narrow on phones
     else:
         print("Skipping itch.io stats (ITCH_API_KEY not set).")
 
