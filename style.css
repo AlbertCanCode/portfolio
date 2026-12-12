@@ -594,6 +594,8 @@ nav ul a:hover { color: var(--text); }
 }
 .card-links-store a:hover,
 .lightbox-links a:hover { background: var(--accent-fill-hover); color: var(--on-accent); }
+/* One size smaller on the card; the lightbox keeps the larger buttons */
+.card-links-store a { padding: 0.45rem 0.95rem; font-size: 0.9rem; }
 
 .coming-soon {
   font-size: 0.8rem;
