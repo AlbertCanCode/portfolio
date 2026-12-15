@@ -257,6 +257,9 @@ if (timeline) {
   const tlPath = timeline.querySelector('.tl-path');
   const tlDots = timeline.querySelector('.tl-dots');
 
+  // Fixed pseudo-random value per bend, so each curve differs a little but stays the same between visits
+  const wobble = (i, salt) => { const v = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453; return v - Math.floor(v); };
+
   function drawTimeline() {
     const box = timeline.getBoundingClientRect();
     const width = box.width;
@@ -268,32 +271,37 @@ if (timeline) {
     // Wide screens leave a channel between the two columns; on narrow screens the
     // cards overlap horizontally, so the line runs down the side margins instead.
     const narrow = cards[0].right > cards[1].left;
-    const points = cards.map(c => ({
-      x: narrow ? (c.onLeft ? (c.right + width) / 2 : c.left / 2) : (c.onLeft ? c.right : c.left),
-      y: (c.top + c.bottom) / 2,
-    }));
+    const points = cards.map((c, i) => {
+      const y = (c.top + c.bottom) / 2;
+      if (!narrow) {
+        const off = 12 + wobble(i, 1) * 8;
+        return { x: c.onLeft ? c.right + off : c.left - off, y };
+      }
+      const jitter = (wobble(i, 2) - 0.5) * 6;
+      return { x: (c.onLeft ? (c.right + width) / 2 : c.left / 2) + jitter, y };
+    });
 
     let d = `M ${points[0].x} ${points[0].y}`;
     for (let i = 0; i < points.length - 1; i++) {
-      const a = points[i], b = points[i + 1];
+      const p1 = points[i], p2 = points[i + 1];
       if (!narrow) {
-        // S-curve that leaves one card sideways and enters the next sideways
-        const k = Math.abs(b.x - a.x) * 0.85;
-        const sa = cards[i].onLeft ? 1 : -1, sb = cards[i + 1].onLeft ? 1 : -1;
-        d += ` C ${a.x + sa * k} ${a.y} ${b.x + sb * k} ${b.y} ${b.x} ${b.y}`;
+        // Catmull-Rom spline through the dots: one continuous wave with soft turns at each card
+        const p0 = points[i - 1] || p1, p3 = points[i + 2] || p2;
+        const t = (0.85 + wobble(i, 3) * 0.3) / 6;
+        d += ` C ${p1.x + (p2.x - p0.x) * t} ${p1.y + (p2.y - p0.y) * t}`
+           + ` ${p2.x - (p3.x - p1.x) * t} ${p2.y - (p3.y - p1.y) * t} ${p2.x} ${p2.y}`;
       } else {
-        // Down the margin, a rounded turn across the gap between cards, then down the other margin
-        const gapY = (cards[i].bottom + cards[i + 1].top) / 2;
-        const r = Math.max(0, Math.min(18, (cards[i + 1].top - cards[i].bottom) / 2, Math.abs(b.x - a.x) / 2));
-        const s = Math.sign(b.x - a.x);
-        d += ` L ${a.x} ${gapY - r} Q ${a.x} ${gapY} ${a.x + s * r} ${gapY}`
-           + ` L ${b.x - s * r} ${gapY} Q ${b.x} ${gapY} ${b.x} ${gapY + r} L ${b.x} ${b.y}`;
+        // Down the margin, a smooth S across the gap between cards, then down the other margin
+        const gapY = (cards[i].bottom + cards[i + 1].top) / 2 + (wobble(i, 4) - 0.5) * 4;
+        const h = Math.max(0, (cards[i + 1].top - cards[i].bottom) / 2 - 2);
+        const pull = h * (1.1 + wobble(i, 5) * 0.5);
+        d += ` L ${p1.x} ${gapY - h}`
+           + ` C ${p1.x} ${gapY - h + pull} ${p2.x} ${gapY + h - pull} ${p2.x} ${gapY + h}`
+           + ` L ${p2.x} ${p2.y}`;
       }
     }
-    if (narrow) {
-      // Short ticks joining each margin dot to its card
-      cards.forEach((c, i) => { d += ` M ${c.onLeft ? c.right : c.left} ${points[i].y} L ${points[i].x} ${points[i].y}`; });
-    }
+    // Short ticks joining each dot to its card
+    cards.forEach((c, i) => { d += ` M ${c.onLeft ? c.right : c.left} ${points[i].y} L ${points[i].x} ${points[i].y}`; });
     tlPath.setAttribute('d', d);
 
     tlDots.replaceChildren(...points.map((p, i) => {

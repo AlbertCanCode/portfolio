@@ -1088,7 +1088,7 @@ footer {
   .tl-item + .tl-item { margin-top: -3rem; }
 }
 @media (max-width: 700px) {
-  .timeline { gap: 2rem; }
+  .timeline { gap: 2.5rem; }
   .tl-item { width: 80%; }
 }
 
