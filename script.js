@@ -314,8 +314,6 @@ if (timeline) {
            + ` L ${p2.x} ${p2.y}`;
       }
     }
-    // Short ticks joining each dot to its card
-    cards.forEach((c, i) => { d += ` M ${c.onLeft ? c.right : c.left} ${points[i].y} L ${points[i].x} ${points[i].y}`; });
     tlPath.setAttribute('d', d);
 
     tlDots.replaceChildren(...points.map((p, i) => {
