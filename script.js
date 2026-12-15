@@ -179,7 +179,7 @@ cardsArr.forEach(card => {
   const shared = card.dataset.shared;
   if (!shared || card.querySelector('.card-badge')) return;
   const daysSince = (Date.now() - new Date(shared + 'T00:00:00').getTime()) / 86400000;
-  if (daysSince >= 0 && daysSince <= NEW_BADGE_DAYS) {
+  if (daysSince >= 0 && daysSince < NEW_BADGE_DAYS) { // shown for at most 30 days after sharing
     const badge = document.createElement('div');
     badge.className = 'card-badge card-badge-new';
     badge.textContent = 'New';
@@ -205,12 +205,26 @@ function showLightbox() {
   document.body.style.overflow = 'hidden';
   lightboxClose.focus({ preventScroll: true });
 }
+// Every enlarged image fills the same frame, so small thumbnails scale up to match the large ones
+function fitLightboxImage() {
+  if (lightboxImg.hidden || !lightboxImg.naturalWidth) return;
+  const maxW = Math.min(window.innerWidth * 0.9, 960);
+  const maxH = window.innerHeight * 0.72;
+  const scale = Math.min(maxW / lightboxImg.naturalWidth, maxH / lightboxImg.naturalHeight);
+  lightboxImg.style.width = Math.round(lightboxImg.naturalWidth * scale) + 'px';
+  lightboxImg.style.height = Math.round(lightboxImg.naturalHeight * scale) + 'px';
+}
+lightboxImg.addEventListener('load', fitLightboxImage);
+window.addEventListener('resize', fitLightboxImage);
+
 function openLightbox(img) {
   const card = img.closest('.card');
   lightboxInfo.classList.remove('has-text');
   lightboxImg.hidden = false;
+  lightboxImg.style.imageRendering = getComputedStyle(img).imageRendering;
   lightboxImg.src = img.src;
   lightboxImg.alt = img.alt;
+  if (lightboxImg.complete) fitLightboxImage();
   lightboxDate.hidden = true;
   lightboxText.hidden = true;
   lightboxTitle.textContent = card.querySelector('h3').textContent;
@@ -225,7 +239,7 @@ function openTimelineEntry(item) {
   lightboxTitle.textContent = `${item.querySelector('.tl-emoji').textContent} ${item.querySelector('h3').textContent}`;
   lightboxText.hidden = false;
   lightboxText.innerHTML = item.querySelector('.tl-full').innerHTML;
-  lightboxLinks.replaceChildren();
+  lightboxLinks.replaceChildren(...[...item.querySelectorAll('.tl-links a')].map(a => a.cloneNode(true)));
   showLightbox();
 }
 function closeLightbox() {
