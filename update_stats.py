@@ -38,6 +38,7 @@ SCRATCH_PROJECTS  = {
     1364940207: "A Shepherd's Faith",
     1317452321: "Don't Miss a Beat",
     1219474888: "Power Mower",
+    1071854009: "EAFC25 Draft",
 }
 
 # Scratchers quoted in the "What people say" section; their follower counts are shown on the cards
