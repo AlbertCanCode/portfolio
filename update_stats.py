@@ -9,6 +9,7 @@ Stats updated:
   - Combined total views    (Scratch + itch.io, derived automatically)
 """
 
+import math
 import os
 import re
 import time
@@ -94,34 +95,21 @@ def get_itch_views(api_key):
 # ─── FORMATTING ───────────────────────────────────────────────────────────────
 
 def format_count(n):
-    """Format a number: 1542000 → 1.54M, 4242 → 4.24K, 800 → 800."""
-    if n >= 1_000_000:
-        text = f"{n / 1_000_000:.2f}".rstrip("0").rstrip(".")
-        return f"{text}M"
-    if n >= 1000:
-        text = f"{n / 1000:.2f}".rstrip("0").rstrip(".")
-        return f"{text}K"
-    return str(n)
-
-
-def format_rounded(n):
-    """Format to one decimal: 91784 → 91.8K, 24955 → 25K."""
-    if n >= 1_000_000:
-        return f"{n / 1_000_000:.1f}".rstrip("0").rstrip(".") + "M"
-    if n >= 1000:
-        return f"{n / 1000:.1f}".rstrip("0").rstrip(".") + "K"
-    return str(n)
+    """Round up to one decimal so every stat reads the same way: 1,130,000 → 1.2M, 855,860 → 855.9K, 529 → 529."""
+    if n < 1000:
+        return str(n)
+    k = math.ceil(n / 100) / 10
+    if k < 1000:
+        return f"{k:.1f}K"
+    return f"{math.ceil(n / 100_000) / 10:.1f}M"
 
 
 def format_hero(n):
     """Format for hero animated counter: returns (target_str, suffix, display_text)."""
-    if n >= 1_000_000:
-        target = f"{n / 1_000_000:.2f}".rstrip("0").rstrip(".")
-        return target, "M+", f"{target}M+"
-    if n >= 1000:
-        target = f"{n / 1000:.2f}".rstrip("0").rstrip(".")
-        return target, "K+", f"{target}K+"
-    return str(n), "+", f"{n}+"
+    text = format_count(n)
+    if text[-1] in "KM":
+        return text[:-1], text[-1] + "+", text + "+"
+    return text, "+", text + "+"
 
 
 # ─── HTML UPDATE ──────────────────────────────────────────────────────────────
@@ -237,7 +225,7 @@ if __name__ == "__main__":
         if itch_views is not None:
             fmt_itch = format_count(itch_views)
             print(f"  itch.io views: {itch_views} → '{fmt_itch}'")
-            record_updates["Total views across all itch.io games"] = format_rounded(itch_views)  # 1 decimal keeps it narrow on phones
+            record_updates["Total views across all itch.io games"] = fmt_itch
     else:
         print("Skipping itch.io stats (ITCH_API_KEY not set).")
 
@@ -286,8 +274,8 @@ if __name__ == "__main__":
     for username in TESTIMONIAL_USERS:
         try:
             count = get_scratch_followers(username)
-            inline_updates[f"followers-{username.lower()}"] = format_rounded(count)
-            print(f"  {username}: {count} → '{format_rounded(count)}'")
+            inline_updates[f"followers-{username.lower()}"] = format_count(count)
+            print(f"  {username}: {count} → '{format_count(count)}'")
         except Exception as e:
             print(f"  Warning: could not fetch followers for {username}: {e}")
         time.sleep(0.2)

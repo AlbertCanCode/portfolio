@@ -8,7 +8,7 @@ const observer = new IntersectionObserver(
   }),
   { threshold: 0.1 }
 );
-document.querySelectorAll('.card, .skill-group, .about-card, .about-text, .hero-stats .stat')
+document.querySelectorAll('.card, .about-card, .about-text, .hero-stats .stat')
   .forEach(el => { el.classList.add('fade-in'); observer.observe(el); });
 
 // ─── SCROLL: NAV HIGHLIGHT + PROGRESS BAR ─────────────────────────────────────
@@ -187,27 +187,52 @@ cardsArr.forEach(card => {
   }
 });
 
-// ─── PROJECT IMAGE LIGHTBOX ───────────────────────────────────────────────────
-// Click a project card (anywhere except its links) to view its image enlarged
+// ─── LIGHTBOX ─────────────────────────────────────────────────────────────────
+// Project cards open their image with link buttons; timeline entries open as a text panel
 const lightboxOverlay = document.getElementById('lightboxOverlay');
 const lightboxImg = document.getElementById('lightboxImg');
 const lightboxClose = document.getElementById('lightboxClose');
+const lightboxInfo = document.getElementById('lightboxInfo');
+const lightboxDate = document.getElementById('lightboxDate');
 const lightboxTitle = document.getElementById('lightboxTitle');
+const lightboxText = document.getElementById('lightboxText');
 const lightboxLinks = document.getElementById('lightboxLinks');
+let lightboxReturnFocus = null;
 
-// Shows the image with the project's name and its links as buttons underneath
-function openLightbox(img) {
-  const card = img.closest('.card');
-  lightboxImg.src = img.src;
-  lightboxImg.alt = img.alt;
-  lightboxTitle.textContent = card.querySelector('h3').textContent;
-  lightboxLinks.replaceChildren(...[...card.querySelectorAll('.card-links a')].map(a => a.cloneNode(true)));
+function showLightbox() {
+  lightboxReturnFocus = document.activeElement;
   lightboxOverlay.classList.add('open');
   document.body.style.overflow = 'hidden';
+  lightboxClose.focus({ preventScroll: true });
+}
+function openLightbox(img) {
+  const card = img.closest('.card');
+  lightboxInfo.classList.remove('has-text');
+  lightboxImg.hidden = false;
+  lightboxImg.src = img.src;
+  lightboxImg.alt = img.alt;
+  lightboxDate.hidden = true;
+  lightboxText.hidden = true;
+  lightboxTitle.textContent = card.querySelector('h3').textContent;
+  lightboxLinks.replaceChildren(...[...card.querySelectorAll('.card-links a')].map(a => a.cloneNode(true)));
+  showLightbox();
+}
+function openTimelineEntry(item) {
+  lightboxInfo.classList.add('has-text');
+  lightboxImg.hidden = true;
+  lightboxDate.hidden = false;
+  lightboxDate.textContent = item.querySelector('.tl-date').textContent;
+  lightboxTitle.textContent = `${item.querySelector('.tl-emoji').textContent} ${item.querySelector('h3').textContent}`;
+  lightboxText.hidden = false;
+  lightboxText.innerHTML = item.querySelector('.tl-full').innerHTML;
+  lightboxLinks.replaceChildren();
+  showLightbox();
 }
 function closeLightbox() {
+  if (!lightboxOverlay.classList.contains('open')) return;
   lightboxOverlay.classList.remove('open');
   document.body.style.overflow = '';
+  if (lightboxReturnFocus) lightboxReturnFocus.focus({ preventScroll: true });
 }
 document.querySelectorAll('.card').forEach(card => {
   const img = card.querySelector('.card-img img');
@@ -221,6 +246,79 @@ document.querySelectorAll('.card').forEach(card => {
 lightboxClose.addEventListener('click', closeLightbox);
 lightboxOverlay.addEventListener('click', (e) => { if (e.target === lightboxOverlay) closeLightbox(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLightbox(); });
+
+// ─── JOURNEY TIMELINE ─────────────────────────────────────────────────────────
+// Entries alternate sides; this draws the curved line and dots between them and
+// redraws whenever the layout changes. Tapping an entry opens its full text.
+const timeline = document.querySelector('.timeline');
+if (timeline) {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const tlItems = [...timeline.querySelectorAll('.tl-item')];
+  const tlPath = timeline.querySelector('.tl-path');
+  const tlDots = timeline.querySelector('.tl-dots');
+
+  function drawTimeline() {
+    const box = timeline.getBoundingClientRect();
+    const width = box.width;
+    const cards = tlItems.map((item, i) => {
+      const r = item.getBoundingClientRect();
+      return { left: r.left - box.left, right: r.right - box.left, top: r.top - box.top, bottom: r.bottom - box.top, onLeft: i % 2 === 0 };
+    });
+    if (cards.length < 2) return;
+    // Wide screens leave a channel between the two columns; on narrow screens the
+    // cards overlap horizontally, so the line runs down the side margins instead.
+    const narrow = cards[0].right > cards[1].left;
+    const points = cards.map(c => ({
+      x: narrow ? (c.onLeft ? (c.right + width) / 2 : c.left / 2) : (c.onLeft ? c.right : c.left),
+      y: (c.top + c.bottom) / 2,
+    }));
+
+    let d = `M ${points[0].x} ${points[0].y}`;
+    for (let i = 0; i < points.length - 1; i++) {
+      const a = points[i], b = points[i + 1];
+      if (!narrow) {
+        // S-curve that leaves one card sideways and enters the next sideways
+        const k = Math.abs(b.x - a.x) * 0.85;
+        const sa = cards[i].onLeft ? 1 : -1, sb = cards[i + 1].onLeft ? 1 : -1;
+        d += ` C ${a.x + sa * k} ${a.y} ${b.x + sb * k} ${b.y} ${b.x} ${b.y}`;
+      } else {
+        // Down the margin, a rounded turn across the gap between cards, then down the other margin
+        const gapY = (cards[i].bottom + cards[i + 1].top) / 2;
+        const r = Math.max(0, Math.min(18, (cards[i + 1].top - cards[i].bottom) / 2, Math.abs(b.x - a.x) / 2));
+        const s = Math.sign(b.x - a.x);
+        d += ` L ${a.x} ${gapY - r} Q ${a.x} ${gapY} ${a.x + s * r} ${gapY}`
+           + ` L ${b.x - s * r} ${gapY} Q ${b.x} ${gapY} ${b.x} ${gapY + r} L ${b.x} ${b.y}`;
+      }
+    }
+    if (narrow) {
+      // Short ticks joining each margin dot to its card
+      cards.forEach((c, i) => { d += ` M ${c.onLeft ? c.right : c.left} ${points[i].y} L ${points[i].x} ${points[i].y}`; });
+    }
+    tlPath.setAttribute('d', d);
+
+    tlDots.replaceChildren(...points.map((p, i) => {
+      const dot = document.createElementNS(svgNS, 'circle');
+      dot.setAttribute('cx', p.x);
+      dot.setAttribute('cy', p.y);
+      dot.setAttribute('r', 6);
+      dot.setAttribute('class', tlItems[i].classList.contains('tl-current') ? 'tl-dot tl-dot-current' : 'tl-dot');
+      return dot;
+    }));
+  }
+
+  let tlFrame = 0;
+  const scheduleDraw = () => { cancelAnimationFrame(tlFrame); tlFrame = requestAnimationFrame(drawTimeline); };
+  new ResizeObserver(scheduleDraw).observe(timeline);
+  window.addEventListener('load', scheduleDraw);
+  if (document.fonts) document.fonts.ready.then(scheduleDraw);
+
+  tlItems.forEach(item => {
+    item.addEventListener('click', () => openTimelineEntry(item));
+    item.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openTimelineEntry(item); }
+    });
+  });
+}
 
 // ─── HAMBURGER MENU ───────────────────────────────────────────────────────────
 // Toggles mobile nav open/closed; auto-closes when a link is tapped
@@ -275,7 +373,7 @@ const counterObserver = new IntersectionObserver((entries) => {
     const el = entry.target;
     const target = parseFloat(el.dataset.target);
     const suffix = el.dataset.suffix || '';
-    const decimals = target % 1 !== 0 ? 1 : 0; // 1 decimal for 1.5M, none for integers
+    const decimals = /[KM]/.test(suffix) ? 1 : 0; // K/M stats always show one decimal, e.g. 2.0M+
     if (prefersReducedMotion || document.documentElement.classList.contains('lite')) {
       el.textContent = target.toFixed(decimals) + suffix;
       counterObserver.unobserve(el);
