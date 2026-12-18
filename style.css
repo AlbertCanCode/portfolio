@@ -536,10 +536,10 @@ nav ul a:hover { color: var(--text); }
 
 .card-featured .card-img img { height: 220px; }
 
-/* Computers: 30% taller thumbnails so more of the top and bottom shows */
+/* Computers: taller thumbnails (about 1.7x) so more of the top and bottom shows */
 @media (min-width: 761px) {
-  .card-img img { height: 182px; }
-  .card-featured .card-img img { height: 286px; }
+  .card-img img { height: 237px; }
+  .card-featured .card-img img { height: 372px; }
 }
 
 .card-body { padding: 1.25rem; }
