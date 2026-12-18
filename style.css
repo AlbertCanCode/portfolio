@@ -116,6 +116,7 @@ nav {
   font-size: 0.95rem;
   color: var(--accent);
 }
+.nav-logo:hover { color: var(--accent-hover); }
 
 nav ul {
   display: flex;

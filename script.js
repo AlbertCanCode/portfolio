@@ -355,6 +355,15 @@ document.querySelectorAll('#navMenu a').forEach(a => {
   });
 });
 
+// ─── LOGO ─────────────────────────────────────────────────────────────────────
+// Clicking the logo reloads the whole site from the top (no saved scroll position or #section)
+document.querySelector('.nav-logo').addEventListener('click', (e) => {
+  e.preventDefault();
+  history.scrollRestoration = 'manual';
+  window.scrollTo(0, 0);
+  location.href = location.origin + location.pathname;
+});
+
 // ─── FOOTER YEAR ─────────────────────────────────────────────────────────────
 // Keeps the copyright year current automatically
 document.getElementById('year').textContent = new Date().getFullYear();
