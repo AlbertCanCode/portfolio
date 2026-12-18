@@ -41,6 +41,7 @@ SCRATCH_PROJECTS  = {
     1071854009: "EAFC25 Draft",
     1447621415: "Smash the Toys!",
     1450142381: "Kingdom of Solandria 3",
+    1271812602: "Checkmate!",
 }
 
 # Scratchers quoted in the "What people say" section; their follower counts are shown on the cards
